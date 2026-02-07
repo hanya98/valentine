@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine, Ritika?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fff0f6;
+            overflow-x: hidden;
+        }
+
+        .font-cursive {
+            font-family: 'Pacifico', cursive;
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .no-button {
+            position: absolute;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .valentine-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffdeeb;
+        }
+
+        .heart {
+            color: #ff4d94;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Initial Proposal Screen -->
+    <div id="proposal-screen" class="max-w-md w-full text-center space-y-8 fade-in">
+        <div class="floating text-8xl mb-4">💖</div>
+        <h1 class="text-4xl md:text-5xl font-cursive text-pink-600 px-2">
+            Will you be my Valentine, <span class="text-pink-500">Ritika?</span>
+        </h1>
+        
+        <div class="relative h-48 flex items-center justify-center gap-6 mt-12">
+            <button id="yes-btn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-10 rounded-full shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 text-xl">
+                Yes! 🌹
+            </button>
+            
+            <button id="no-btn" class="no-button bg-gray-400 text-white font-bold py-4 px-10 rounded-full shadow-lg text-xl cursor-default">
+                No 😢
+            </button>
+        </div>
+    </div>
+
+    <!-- Valentine Week Screen -->
+    <div id="week-screen" class="hidden max-w-2xl w-full valentine-card rounded-3xl p-8 shadow-2xl text-center space-y-6 fade-in">
+        <div id="day-icon" class="text-7xl mb-4"></div>
+        <h2 id="day-title" class="text-3xl font-cursive text-pink-600"></h2>
+        <p id="day-message" class="text-lg text-pink-800 leading-relaxed italic"></p>
+        
+        <div class="pt-6">
+            <button id="next-day-btn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-md transition-all">
+                Next Day →
+            </button>
+        </div>
+
+        <div class="flex justify-center gap-2 mt-4" id="progress-dots">
+            <!-- Dots added by JS -->
+        </div>
+    </div>
+
+    <!-- Final Screen -->
+    <div id="final-screen" class="hidden text-center space-y-6 fade-in">
+        <div class="text-9xl">👩‍❤️‍👨</div>
+        <h2 class="text-5xl font-cursive text-pink-600">Happy Valentine's Day, Ritika!</h2>
+        <p class="text-xl text-pink-700">I'm the luckiest person in the world to have you. <span class="heart">❤️</span></p>
+    </div>
+
+    <script>
+        const proposalScreen = document.getElementById('proposal-screen');
+        const weekScreen = document.getElementById('week-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const nextDayBtn = document.getElementById('next-day-btn');
+        
+        const dayIcon = document.getElementById('day-icon');
+        const dayTitle = document.getElementById('day-title');
+        const dayMessage = document.getElementById('day-message');
+        const progressDots = document.getElementById('progress-dots');
+
+        const valentineWeek = [
+            { day: "Rose Day", icon: "🌹", msg: "To the most beautiful flower in my garden, here is a rose for you, Ritika." },
+            { day: "Propose Day", icon: "💍", msg: "I want to spend every single day of my life making you smile." },
+            { day: "Chocolate Day", icon: "🍫", msg: "Something sweet for someone who makes my life so delicious." },
+            { day: "Teddy Day", icon: "🧸", msg: "A soft hug in the form of a teddy, until I can hug you myself!" },
+            { day: "Promise Day", icon: "🤝", msg: "I promise to always be your partner in crime and your biggest supporter." },
+            { day: "Hug Day", icon: "🫂", msg: "Sending you the warmest virtual hug. Feel my heartbeat!" },
+            { day: "Kiss Day", icon: "💋", msg: "A million kisses wouldn't be enough to show how much I love you." }
+        ];
+
+        let currentDay = 0;
+        let yesScale = 1;
+
+        // Logic for the "No" button dodging
+        const moveNoButton = () => {
+            const padding = 50;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding);
+            
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            noBtn.style.position = 'fixed';
+        };
+
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Logic for the "Yes" button growing
+        yesBtn.addEventListener('mouseover', () => {
+            yesScale += 0.15;
+            yesBtn.style.transform = `scale(${yesScale})`;
+        });
+
+        yesBtn.addEventListener('click', () => {
+            proposalScreen.classList.add('hidden');
+            weekScreen.classList.remove('hidden');
+            showDay(0);
+        });
+
+        function showDay(index) {
+            const data = valentineWeek[index];
+            dayIcon.textContent = data.icon;
+            dayTitle.textContent = data.day;
+            dayMessage.textContent = data.msg;
+
+            // Update dots
+            progressDots.innerHTML = '';
+            valentineWeek.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = `h-2 w-2 rounded-full transition-all ${i === index ? 'bg-pink-500 w-6' : 'bg-pink-200'}`;
+                progressDots.appendChild(dot);
+            });
+
+            if (index === valentineWeek.length - 1) {
+                nextDayBtn.textContent = "Final Surprise! ❤️";
+            }
+        }
+
+        nextDayBtn.addEventListener('click', () => {
+            if (currentDay < valentineWeek.length - 1) {
+                currentDay++;
+                weekScreen.classList.add('fade-in');
+                showDay(currentDay);
+                setTimeout(() => weekScreen.classList.remove('fade-in'), 800);
+            } else {
+                weekScreen.classList.add('hidden');
+                finalScreen.classList.remove('hidden');
+                confettiEffect();
+            }
+        });
+
+        function confettiEffect() {
+            // Simple heart emoji shower
+            for(let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-20px';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.zIndex = '100';
+                heart.style.pointerEvents = 'none';
+                document.body.appendChild(heart);
+
+                const animation = heart.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'linear'
+                });
+
+                animation.onfinish = () => heart.remove();
+            }
+        }
+    </script>
+</body>
+</html>
